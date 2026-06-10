@@ -31,3 +31,20 @@ def index_pdf(session_id: str, pdf_path: str):
         ids         =[f"{session_id}_{i}" for i in range(len(chunks))]
     )
     return len(chunks)
+
+
+def search(session_id: str, question: str, top_k: int = 3) -> list:
+    collection      = chroma_client.get_collection(
+    name            = f"session_{session_id}"
+    )
+    results         = collection.query(
+        query_texts = [question],
+        n_results   = top_k
+    )
+    return results["documents"][0]
+
+def delete_session(session_id: str):
+    try:
+        chroma_client.delete_collection(f"session_{session_id}")
+    except:
+        pass
